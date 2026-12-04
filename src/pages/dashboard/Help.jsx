@@ -84,6 +84,10 @@ const faqs = [
     q: "How does domain deletion work?",
     a: "Open Manage → Delete Domain to submit a deletion request. It is reviewed by an administrator and moves to Pending Deletion before permanent release.",
   },
+  {
+    q: "How does account deletion and the 90-day hold work?",
+    a: "When an account is deleted by an administrator, your Stackryze SSO login, subdomains, and DNS zones enter a 90-day deletion hold. Access is deactivated immediately and DNS records are suspended while protecting your domains from re-registration. After 90 days, your account and all associated data across Stackryze Domains, DNS, and SSO are permanently erased.",
+  },
 ];
 
 function FAQ({ q, a }) {

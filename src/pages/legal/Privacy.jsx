@@ -88,7 +88,8 @@ export function Privacy() {
             <h3>5. Data Retention</h3>
             <ul>
                 <li><strong>Active Accounts:</strong> Data retained for as long as you actively use our service</li>
-                <li><strong>Inactive/Deleted Accounts:</strong> User data is retained for 90 days after account deletion or last activity, then permanently erased without recovery options</li>
+                <li><strong>90-Day Account Deletion Hold:</strong> When an account is deleted, your Stackryze SSO (ZITADEL) access is immediately deactivated, active sessions and API tokens are revoked, and your domains and DNS zones are placed on a 90-day hold (suspended from DNS resolution and protected from re-registration). During this 90-day window, the account can be restored upon approved support review.</li>
+                <li><strong>Permanent Deletion (After 90 Days):</strong> After the 90-day hold expires, your ZITADEL SSO profile, FreeDomains account, DNS platform zones, tokens, and associated personal records are automatically and permanently erased across all Stackryze platforms without recovery options.</li>
                 <li><strong>Technical Logs:</strong> Automatically deleted within 30 days, except where longer retention is required by law or active investigations</li>
             </ul>
             <p>
