@@ -33,12 +33,16 @@ export function Whois() {
             const data = await res.json();
 
             if (!res.ok) {
-                setError(data.error || "Lookup failed. Please try again.");
+                const rawErr = data?.error;
+                const msg = typeof rawErr === 'object'
+                    ? (rawErr.code ? `${rawErr.message || 'Lookup failed'} (${rawErr.code})` : rawErr.message || 'Lookup failed')
+                    : (rawErr || `WHOIS lookup failed (HTTP ${res.status}).`);
+                setError(msg);
             } else {
                 setResult(data);
             }
         } catch {
-            setError("Network error. Please check your connection and try again.");
+            setError("Network error while querying the WHOIS server.");
         } finally {
             setLoading(false);
         }

@@ -125,7 +125,7 @@ export default function DomainDetail() {
         title: "Deletion Failed",
         description:
           error.message ||
-          "Unable to delete domain. Please try again or contact support.",
+          "Unable to submit deletion request for this domain.",
         variant: "destructive",
       });
     } finally {
@@ -161,7 +161,7 @@ export default function DomainDetail() {
       toast({
         title: "Failed to Set Code",
         description:
-          error.message || "Unable to set verification code. Please try again.",
+          error.message || "Unable to save DNS verification code.",
         variant: "destructive",
       });
     } finally {
@@ -548,7 +548,7 @@ export default function DomainDetail() {
                     title: "Update Failed",
                     description:
                       error.message ||
-                      "Unable to update nameservers. Please try again.",
+                      "Unable to update nameservers for this domain.",
                     variant: "destructive",
                   });
                 }

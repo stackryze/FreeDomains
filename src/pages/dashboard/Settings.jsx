@@ -42,7 +42,7 @@ export default function Settings() {
         newEmail
       )}`;
     } catch (err) {
-      toast.error(err.data?.error || err.message || "Failed");
+      toast.error(err.message || "Failed to update email");
     } finally {
       setEmailLoading(false);
     }
@@ -57,7 +57,7 @@ export default function Settings() {
       setWhoisPrivacy(data.whoisPrivacy);
       toast.success(data.message);
     } catch (err) {
-      toast.error(err.data?.error || err.message);
+      toast.error(err.message || "Failed to update WHOIS privacy setting");
     } finally {
       setPrivacyLoading(false);
     }

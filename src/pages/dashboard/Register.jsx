@@ -271,7 +271,7 @@ export default function Register() {
         title: "Registration Failed",
         description:
           error.message ||
-          "Unable to register this domain. Please refresh and try again.",
+          "Unable to register this domain.",
         variant: "destructive",
       });
     } finally {
