@@ -63,7 +63,7 @@ const ProtectedRoute = ({ children }) => {
     return children ? children : <Outlet />;
   }
 
-  // Identity (email/password) is managed by ZITADEL — no in-app password/profile gate.
+  // Identity (email/password) is managed centrally by Stackryze Auth — no in-app password/profile gate.
   return children ? children : <Outlet />;
 };
 

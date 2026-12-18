@@ -83,7 +83,7 @@ export default function ChangeEmail() {
             console.error("Email change failed", err);
 
             // Handle GitHub re-authentication requirement
-            if (err.data?.error === 'github_reauth_required') {
+            if (err.code === 'FREEDOMAINS-ACCOUNT-008' || err.data?.error === 'github_reauth_required') {
                 toast({
                     variant: "destructive",
                     title: "Re-authentication Required",
@@ -98,7 +98,7 @@ export default function ChangeEmail() {
             toast({
                 variant: "destructive",
                 title: "Failed to Update Email",
-                description: err.data?.error || "Please try again later.",
+                description: err.message || "Unable to update email address.",
             });
         } finally {
             setIsLoading(false);

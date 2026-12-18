@@ -74,7 +74,7 @@ export default function VerifyEmail() {
             }, 500);
 
         } catch (err) {
-            const errorMessage = err.data?.error || err.message || "Invalid code.";
+            const errorMessage = err.message || "Invalid verification code.";
 
             if (errorMessage.includes('expired')) {
                 toast({
@@ -116,7 +116,7 @@ export default function VerifyEmail() {
             toast({
                 variant: "destructive",
                 title: "Failed to Resend",
-                description: err.data?.error || "Please try again later.",
+                description: err.message || "Unable to resend verification email.",
             });
         } finally {
             setIsResending(false);

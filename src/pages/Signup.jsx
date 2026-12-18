@@ -6,7 +6,7 @@ import { Header } from "../components/header";
 export default function Signup() {
     const { login } = useAuth();
 
-    const handleSignup = () => login("zitadel");
+    const handleSignup = () => login("sso");
 
     return (
         <>

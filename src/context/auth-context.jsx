@@ -58,7 +58,7 @@ export function AuthProvider({ children }) {
     }
     const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
     setUser(null);
-    window.location.href = `${API_URL}/auth/zitadel/logout`;
+    window.location.href = `${API_URL}/auth/sso/logout`;
   };
 
   return (

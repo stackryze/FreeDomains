@@ -16,15 +16,15 @@ export default function Login() {
             case 'banned':
                 return { title: "Account Suspended", description: "Your account has been banned for violating our terms." };
             case 'oidc_failed':
-                return { title: "Sign-in Failed", description: "We couldn't complete sign-in with Stackryze. Please try again." };
+                return { title: "Sign-in Failed", description: "Single sign-on with Stackryze Auth did not complete. Start a fresh sign-in below." };
             case 'server_error':
-                return { title: "Server Error", description: "Something went wrong on our end. Please try later." };
+                return { title: "Server Error", description: "An authentication server error occurred while establishing your session." };
             default:
                 return { title: "Login Failed", description: error };
         }
     }, [error, dismissedError]);
 
-    const handleLogin = () => login("zitadel");
+    const handleLogin = () => login("sso");
 
     return (
         <>

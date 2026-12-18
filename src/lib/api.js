@@ -71,15 +71,24 @@ async function apiRequest(endpoint, options = {}) {
         if (!response.ok) {
             const rawError = data?.error ?? data?.message;
             let errorMessage = 'Request failed';
+            let errorCode = null;
             if (typeof rawError === 'string' && rawError.trim()) {
                 errorMessage = rawError;
             } else if (rawError && typeof rawError === 'object') {
+                errorCode = rawError.code || null;
                 errorMessage = rawError.message || rawError.error || JSON.stringify(rawError);
             } else if (!response.ok && response.statusText) {
                 errorMessage = `Request failed (${response.status} ${response.statusText})`;
             }
-            const error = new Error(errorMessage);
+            const formattedMessage = errorCode ? `${errorMessage} (${errorCode})` : errorMessage;
+            const error = new Error(formattedMessage);
             error.status = response.status;
+            error.code = errorCode;
+            error.traceId = data?.trace_id || response.headers.get('x-trace-id') || null;
+            if (data && typeof data === 'object' && typeof data.error === 'object') {
+                data.errorObject = data.error;
+                data.error = formattedMessage;
+            }
             error.data = data;
             throw error;
         }
