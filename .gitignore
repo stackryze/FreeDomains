@@ -23,6 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.*
+!.env.example
 
 # Cloudflare Wrangler local state / config redirect
 .wrangler/
