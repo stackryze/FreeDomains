@@ -9,20 +9,43 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 // Must match CSRF_COOKIE_NAME there (default: 'freedomains.csrf').
 const CSRF_COOKIE_NAME = 'freedomains.csrf';
 const CSRF_HEADER_NAME = 'x-csrf-token';
+let cachedCsrfToken = null;
 
 /**
- * Read a cookie value by name. The CSRF cookie is intentionally non-httpOnly
- * so the frontend can read it here and echo it back as a header the backend
- * verifies against the cookie (double-submit pattern). An attacker's
- * cross-site page cannot read this cookie itself (same-origin policy), so it
- * cannot forge a matching header even though the cookie is sent automatically
- * by the browser on cross-site requests.
+ * Read a cookie value by name. When the API runs on a separate host
+ * (e.g. api.domain.stackryze.com) the host-only cookie isn't visible to
+ * document.cookie, so we fall back to the X-CSRF-Token response header
+ * cached from prior API calls or fetched from /auth/csrf.
  */
 function getCookie(name) {
     const match = document.cookie
         .split('; ')
         .find((row) => row.startsWith(`${name}=`));
     return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : undefined;
+}
+
+async function resolveCsrfToken() {
+    const fromCookie = getCookie(CSRF_COOKIE_NAME);
+    if (fromCookie) return fromCookie;
+    if (cachedCsrfToken) return cachedCsrfToken;
+    try {
+        const res = await fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' });
+        const fromHeader = res.headers.get(CSRF_HEADER_NAME);
+        if (fromHeader) {
+            cachedCsrfToken = fromHeader;
+            return cachedCsrfToken;
+        }
+        if (res.ok) {
+            const body = await res.json();
+            if (body?.csrfToken) {
+                cachedCsrfToken = body.csrfToken;
+                return cachedCsrfToken;
+            }
+        }
+    } catch {
+        // let the request proceed and surface the real error
+    }
+    return undefined;
 }
 
 /**
@@ -40,7 +63,7 @@ async function apiRequest(endpoint, options = {}) {
     };
 
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-        const csrfToken = getCookie(CSRF_COOKIE_NAME);
+        const csrfToken = await resolveCsrfToken();
         if (csrfToken) {
             headers[CSRF_HEADER_NAME] = csrfToken;
         }
@@ -55,6 +78,8 @@ async function apiRequest(endpoint, options = {}) {
 
     try {
         const response = await fetch(`${API_BASE}${endpoint}`, config);
+        const freshCsrf = response.headers.get(CSRF_HEADER_NAME);
+        if (freshCsrf) cachedCsrfToken = freshCsrf;
 
         // Handle authentication errors
         if (response.status === 401) {
