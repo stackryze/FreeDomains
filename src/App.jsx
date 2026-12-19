@@ -1,4 +1,6 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { LifeBuoy } from 'lucide-react';
 import { Toaster } from "./components/ui/toaster";
 import { Toaster as SonnerToaster } from "./components/ui/sonner";
 import { AuthProvider, useAuth } from './context/auth-context';
@@ -71,6 +73,7 @@ function App() {
   return (
     <AuthProvider>
       <Router>
+        <ScrollToTop />
         <div className="relative min-h-screen flex flex-col bg-background text-foreground">
           {/* Stackryze Continuous Atmospheric Background across all pages */}
           <div aria-hidden className="bg-aurora pointer-events-none fixed inset-x-0 top-0 -z-10 min-h-full h-full" />
@@ -113,9 +116,6 @@ function App() {
             {/* Public Donate Page */}
             <Route path="/donate" element={<Donate />} />
 
-            {/* WHOIS Lookup Page */}
-            <Route path="/whois" element={<Whois />} />
-
             {/* Legal Pages */}
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
@@ -125,7 +125,7 @@ function App() {
             {/* Catch-all for 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <DiscordPill />
+          <SupportPill />
           <Toaster />
           <SonnerToaster />
         </div>
@@ -134,20 +134,37 @@ function App() {
   );
 }
 
-const DiscordPill = () => (
-  <a
-    href="https://discord.gg/wr7s97cfM7"
-    target="_blank"
-    rel="noreferrer"
-    className="fixed bottom-24 right-6 z-50 hidden md:flex items-center gap-2.5 bg-foreground text-background px-4 py-2.5 rounded-full font-semibold text-sm shadow-md hover:bg-signal hover:text-signal-foreground transition-all duration-200 group"
-  >
-    <div className="bg-background/20 p-1.5 rounded-full text-foreground group-hover:text-signal-foreground flex items-center justify-center transition-colors">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 127.14 96.36" fill="currentColor">
-        <path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.08 0A72.37 72.37 0 0 0 45.67 0a105.14 105.14 0 0 0-26.23 8.07C2.04 33.72-2.38 58.62.9 83.33a105.73 105.73 0 0 0 32.17 16.14A77.7 77.7 0 0 0 40 85.34a69.8 69.8 0 0 1-10.87-5.18c.9-.67 1.8-1.34 2.66-2a75.57 75.57 0 0 0 63.56 0c.88.66 1.77 1.34 2.67 2a69.8 69.8 0 0 1-10.88 5.18 77.34 77.34 0 0 0 6.9 14.13 105.74 105.74 0 0 0 32.2-16.14c3.85-28.53-2.12-52.6-18.54-75.26zM42.3 65.23c-5.86 0-10.66-5.32-10.66-11.83 0-6.5 4.7-11.82 10.66-11.82 5.96 0 10.74 5.3 10.66 11.82 0 6.5-4.7 11.83-10.66 11.83zm42.54 0c-5.86 0-10.66-5.32-10.66-11.83 0-6.5 4.7-11.82 10.66-11.82 5.96 0 10.73 5.3 10.66 11.82 0 6.5-4.72 11.83-10.66 11.83z"/>
-      </svg>
-    </div>
-    <span>Need help? Join Discord</span>
-  </a>
-);
+// New pages open at the top. Section links ("/#features") and back/forward keep their own position.
+const ScrollToTop = () => {
+  const { pathname, hash } = useLocation();
+  const navType = useNavigationType();
+  useLayoutEffect(() => {
+    if (hash || navType === "POP") return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash, navType]);
+  return null;
+};
+
+const DASHBOARD_PATHS = ["/dashboard", "/overview", "/my-domains", "/domains/", "/dns", "/register", "/history", "/settings", "/profile", "/help"];
+
+const SupportPill = () => {
+  const { pathname } = useLocation();
+  if (DASHBOARD_PATHS.some((p) => pathname === p || (p.endsWith("/") && pathname.startsWith(p)))) return null;
+
+  return (
+    <a
+      href="https://auth.stackryze.com/en/account/support"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 rounded-lg border border-white/[0.12] bg-[#0f0f11]/90 py-2 pl-2 pr-3.5 text-[13px] font-medium text-[#ececec] shadow-[0_18px_44px_-16px_rgb(10_6_24/0.85)] backdrop-blur-md transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-[#a78bfa]/60 active:scale-[0.97] md:flex"
+    >
+      <span className="flex items-center justify-center rounded-md bg-[#a78bfa]/[0.12] p-1.5 text-[#a78bfa]">
+        <LifeBuoy className="size-4" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span>Need support?</span>
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+};
 
 export default App;

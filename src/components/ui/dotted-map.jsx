@@ -22,12 +22,11 @@ export function DottedMap({
   style,
   ...svgProps
 }) {
-  const { points, addMarkers } = createMap({
-    width,
-    height,
-    mapSamples,
-  });
-  const processedMarkers = addMarkers(markers);
+  const { points, addMarkers } = React.useMemo(
+    () => createMap({ width, height, mapSamples }),
+    [width, height, mapSamples]
+  );
+  const processedMarkers = React.useMemo(() => addMarkers(markers), [addMarkers, markers]);
 
   const { xStep, yToRowIndex } = React.useMemo(() => {
     const sorted = [...points].sort((a, b) => a.y - b.y || a.x - b.x);
@@ -52,6 +51,18 @@ export function DottedMap({
     return { xStep: step || 1, yToRowIndex: rowMap };
   }, [points]);
 
+  // Thousands of dots as one path element keeps hover-driven marker updates cheap.
+  const dotsPath = React.useMemo(() => {
+    const r = dotRadius;
+    let d = "";
+    for (const point of points) {
+      const rowIndex = yToRowIndex.get(point.y) ?? 0;
+      const x = point.x + (stagger && rowIndex % 2 === 1 ? xStep / 2 : 0);
+      d += `M${x - r} ${point.y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+    }
+    return d;
+  }, [points, yToRowIndex, xStep, stagger, dotRadius]);
+
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -59,19 +70,7 @@ export function DottedMap({
       style={{ width: "100%", height: "100%", ...style }}
       {...svgProps}
     >
-      {points.map((point, index) => {
-        const rowIndex = yToRowIndex.get(point.y) ?? 0;
-        const offsetX = stagger && rowIndex % 2 === 1 ? xStep / 2 : 0;
-        return (
-          <circle
-            cx={point.x + offsetX}
-            cy={point.y}
-            r={dotRadius}
-            fill={dotColor}
-            key={`${point.x}-${point.y}-${index}`}
-          />
-        );
-      })}
+      <path d={dotsPath} fill={dotColor} />
 
       {processedMarkers.map((marker, index) => {
         const rowIndex = yToRowIndex.get(marker.y) ?? 0;

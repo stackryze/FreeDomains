@@ -1,5 +1,6 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -54,9 +55,9 @@
 }
 
 /*
-  Stackryze FreeDomains — Design System
-  Typography: Vercel Geist, Geist Mono & Geist Pixel
-  Signature Accent: Signal Indigo (#7C5CFF / #A78BFF)
+  Stackryze Domains design system, shared with Stackryze DNS.
+  Typography: Geist, Geist Mono; Instrument Serif for the wordmark only.
+  Single accent: Iris #A78BFA on onyx neutrals.
 */
 
 @theme {
@@ -88,6 +89,17 @@
   --color-signal: var(--signal);
   --color-signal-foreground: var(--signal-foreground);
 
+  --color-iris: #a78bfa;
+  --color-iris-bright: #c4b5fd;
+  --color-iris-deep: #6d3fd6;
+  --color-ink: #09090b;
+  --color-ink-2: #0f0f11;
+  --color-ink-3: #17171a;
+  --color-paper: #ececec;
+  --color-dim: #9a9a9e;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -113,13 +125,13 @@ a[disabled],
 
 /* Global high-contrast text selection (valid in both light and dark themes) */
 ::selection {
-  background-color: #7C5CFF;
-  color: #FFFFFF;
+  background-color: #7c3aed;
+  color: #ffffff;
 }
 
 .dark ::selection {
-  background-color: #A78BFF;
-  color: #09090B;
+  background-color: #a78bfa;
+  color: #09090b;
 }
 
 @layer base {
@@ -150,45 +162,45 @@ a[disabled],
 
     --border: 230 11% 90%;
     --input: 230 11% 90%;
-    --ring: 252 100% 68%;
+    --ring: 262 83% 58%;
 
     --radius: 0.625rem;
 
-    --signal: #7C5CFF;
-    --signal-foreground: #0F0824;
+    --signal: #7c3aed;
+    --signal-foreground: #ffffff;
   }
 
   .dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 93%;
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 92.5%;
 
-    --card: 0 0% 4%;
-    --card-foreground: 0 0% 93%;
+    --card: 240 6% 6.3%;
+    --card-foreground: 0 0% 92.5%;
 
-    --popover: 0 0% 5%;
-    --popover-foreground: 0 0% 93%;
+    --popover: 240 6% 7.1%;
+    --popover-foreground: 0 0% 92.5%;
 
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 4%;
+    --primary: 0 0% 92.5%;
+    --primary-foreground: 240 10% 3.9%;
 
-    --secondary: 0 0% 9%;
-    --secondary-foreground: 0 0% 93%;
+    --secondary: 240 6% 9.6%;
+    --secondary-foreground: 0 0% 92.5%;
 
-    --muted: 0 0% 9%;
-    --muted-foreground: 0 0% 63%;
+    --muted: 240 6% 9.6%;
+    --muted-foreground: 240 2% 61%;
 
-    --accent: 0 0% 12%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 240 5% 12.7%;
+    --accent-foreground: 0 0% 92.5%;
 
     --destructive: 0 84% 64%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 14%;
-    --input: 0 0% 16%;
-    --ring: 252 100% 76%;
+    --border: 240 4% 13%;
+    --input: 240 4% 16%;
+    --ring: 255 92% 76%;
 
-    --signal: #A78BFF;
-    --signal-foreground: #0F0824;
+    --signal: #a78bfa;
+    --signal-foreground: #09090b;
   }
 
   * {
@@ -260,7 +272,7 @@ a[disabled],
 }
 
 .dark .bg-aurora {
-  background: radial-gradient(ellipse 80% 35% at 50% -5%, rgba(167, 139, 255, 0.06) 0%, transparent 70%);
+  background: radial-gradient(ellipse 80% 35% at 50% -5%, rgba(167, 139, 250, 0.06) 0%, transparent 70%);
 }
 
 .page-tint {
@@ -274,7 +286,7 @@ a[disabled],
 .bg-glow-signal {
   background: radial-gradient(
     ellipse 60% 50% at 50% 0%,
-    rgba(167, 139, 255, 0.26) 0%,
+    rgba(167, 139, 250, 0.22) 0%,
     transparent 70%
   );
 }
@@ -282,8 +294,8 @@ a[disabled],
 .text-gradient-signal {
   background: linear-gradient(
     180deg,
-    #A78BFF 0%,
-    #7C5CFF 100%
+    #c4b5fd 0%,
+    #a78bfa 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -394,4 +406,91 @@ a[disabled],
   animation: scroll 20s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", var(--font-display), serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Dashboard typography, matched to Stackryze DNS (html.onyx): plain Geist glyphs,
+   slight negative tracking, semibold sans headings. */
+html.onyx body {
+  font-family: var(--font-sans);
+  font-feature-settings: normal;
+  letter-spacing: -0.011em;
+}
+html.onyx h1,
+html.onyx h2,
+html.onyx h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+/* Signed-in app atmosphere, mirrored from Stackryze DNS with the iris accent. */
+.app-aurora {
+  background:
+    radial-gradient(ellipse 70% 50% at 12% 0%, rgb(167 139 250 / 0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 88% 22%, rgb(255 255 255 / 0.03) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 45% at 50% 55%, rgb(167 139 250 / 0.03) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 55% at 90% 100%, rgb(167 139 250 / 0.05) 0%, transparent 60%);
+}
+:root:not(.dark) .app-aurora {
+  background: radial-gradient(ellipse 70% 40% at 12% 0%, rgb(124 58 237 / 0.06) 0%, transparent 60%);
+}
+
+/* Floating layers spring open from their trigger; rows stagger in. */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-elev-3: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 18px 48px -12px rgb(0 0 0 / 0.28), 0 4px 12px -4px rgb(0 0 0 / 0.12);
+}
+.dark {
+  --shadow-elev-3: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 24px 56px -12px rgb(0 0 0 / 0.7), 0 6px 16px -6px rgb(0 0 0 / 0.5);
+}
+
+/* Morphing dropdown shell: radius is animated through --dd-radius. */
+.smooth-dd { border-radius: var(--dd-radius, 10px); }
+.smooth-dd-trigger { border-radius: inherit; }
+
+/* Mobile dock floats above content; keep the page clear of it. */
+.dock-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem); }
+@media (min-width: 768px) { .dock-safe { padding-bottom: 3rem; } }
+.smooth-pop {
+  --pop-y: -6px;
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(--radix-popover-content-transform-origin, top)
+  );
+}
+.smooth-pop[data-side="top"] { --pop-y: 6px; }
+.smooth-pop[data-state="open"] {
+  animation: smooth-pop-in 440ms var(--ease-spring) both;
+}
+.smooth-pop[data-state="closed"] {
+  animation: smooth-pop-out 150ms var(--ease-out-quint) both;
+}
+@keyframes smooth-pop-in {
+  from { opacity: 0; transform: translateY(var(--pop-y)) scale(0.9); }
+  45% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes smooth-pop-out {
+  to { opacity: 0; transform: translateY(var(--pop-y)) scale(0.96); }
+}
+.smooth-stagger > * {
+  animation: smooth-row-in 320ms var(--ease-out-quint) both;
+  animation-delay: calc(60ms + var(--i, 0) * 20ms);
+}
+@keyframes smooth-row-in {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smooth-pop[data-state],
+  .smooth-stagger > * { animation: none; }
 }

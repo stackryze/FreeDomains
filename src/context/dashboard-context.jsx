@@ -1,22 +1,14 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { subdomainAPI } from "@/lib/api";
-import { DEMO_SUBDOMAINS, IS_LOCAL_DEMO } from "@/lib/demo-data";
 
 const DashboardContext = createContext();
 
 export function DashboardProvider({ children }) {
-  const [subdomains, setSubdomains] = useState(
-    IS_LOCAL_DEMO ? DEMO_SUBDOMAINS : []
-  );
-  const [loading, setLoading] = useState(!IS_LOCAL_DEMO);
+  const [subdomains, setSubdomains] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchSubdomains = async () => {
-    if (IS_LOCAL_DEMO) {
-      setSubdomains(DEMO_SUBDOMAINS);
-      setLoading(false);
-      return;
-    }
 
     try {
       setLoading(true);
@@ -32,9 +24,7 @@ export function DashboardProvider({ children }) {
   };
 
   useEffect(() => {
-    if (!IS_LOCAL_DEMO) {
-      fetchSubdomains();
-    }
+    fetchSubdomains();
   }, []);
 
   const refresh = () => {
