@@ -5,7 +5,7 @@ import { Btn, Reveal } from "./primitives";
 export default function CtaBand() {
   return (
     <section aria-labelledby="cta-title" className="lp-hatch-dark relative overflow-hidden bg-iris text-ink">
-      <div className="lp-container grid gap-10 py-20 lg:grid-cols-12 lg:items-end lg:py-28">
+      <div className="lp-container grid gap-10 py-20 lg:grid-cols-12 lg:items-center lg:py-28">
         <Reveal className="lg:col-span-8">
           <h2 id="cta-title" className="text-balance font-sans text-[clamp(2.25rem,5.5vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.045em]">
             Your name is probably still free.
