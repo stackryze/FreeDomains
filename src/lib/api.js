@@ -9,14 +9,22 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 // Must match CSRF_COOKIE_NAME there (default: 'freedomains.csrf').
 const CSRF_COOKIE_NAME = 'freedomains.csrf';
 const CSRF_HEADER_NAME = 'x-csrf-token';
+const CSRF_ERROR_CODES = new Set(['FREEDOMAINS-GUARD-007', 'FREEDOMAINS-GUARD-008']);
 let cachedCsrfToken = null;
 
 /**
- * Read a cookie value by name. When the API runs on a separate host
- * (e.g. api.domain.stackryze.com) the host-only cookie isn't visible to
- * document.cookie, so we fall back to the X-CSRF-Token response header
- * cached from prior API calls or fetched from /auth/csrf.
+ * The CSRF cookie is host-only on the API host, so on a separate frontend host
+ * document.cookie can only hold a stale legacy cookie scoped to the parent
+ * domain. Only trust document.cookie when the frontend and API share a host.
  */
+function apiSharesHost() {
+    try {
+        return new URL(API_BASE).hostname === window.location.hostname;
+    } catch {
+        return false;
+    }
+}
+
 function getCookie(name) {
     const match = document.cookie
         .split('; ')
@@ -25,9 +33,11 @@ function getCookie(name) {
 }
 
 async function resolveCsrfToken() {
-    const fromCookie = getCookie(CSRF_COOKIE_NAME);
-    if (fromCookie) return fromCookie;
     if (cachedCsrfToken) return cachedCsrfToken;
+    if (apiSharesHost()) {
+        const fromCookie = getCookie(CSRF_COOKIE_NAME);
+        if (fromCookie) return fromCookie;
+    }
     try {
         const res = await fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' });
         const fromHeader = res.headers.get(CSRF_HEADER_NAME);
@@ -51,7 +61,8 @@ async function resolveCsrfToken() {
 /**
  * Make authenticated API request
  */
-async function apiRequest(endpoint, options = {}) {
+async function apiRequest(endpoint, requestOptions = {}) {
+    const { _csrfRetried = false, ...options } = requestOptions;
     const method = (options.method || 'GET').toUpperCase();
     const headers = {
         'Content-Type': 'application/json',
@@ -92,6 +103,15 @@ async function apiRequest(endpoint, options = {}) {
         const data = contentType.includes('application/json')
             ? await response.json()
             : { message: await response.text() };
+
+        if (
+            response.status === 403 &&
+            !_csrfRetried &&
+            CSRF_ERROR_CODES.has(data?.error?.code)
+        ) {
+            cachedCsrfToken = null;
+            return apiRequest(endpoint, { ...options, _csrfRetried: true });
+        }
 
         if (!response.ok) {
             const rawError = data?.error ?? data?.message;
