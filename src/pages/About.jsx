@@ -144,12 +144,12 @@ export function About() {
                 <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
               </a>
               <a
-                href="https://discord.gg/wr7s97cfM7"
+                href="https://auth.stackryze.com/en/account/support"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-4 flex items-center justify-between text-xs font-mono text-foreground hover:bg-secondary/40 transition-colors"
               >
-                <span>Discord</span>
+                <span>Support</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
               </a>
             </div>

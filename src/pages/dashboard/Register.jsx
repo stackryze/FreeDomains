@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { subdomainAPI } from "@/lib/api";
 import { useAuth } from "@/context/auth-context";
 import { ConsoleHeader } from "@/components/dashboard/ConsoleHeader";
+import { Panel, PanelHeader } from "@/components/app/Panel";
 import {
   Globe,
   CheckCircle2,
@@ -15,18 +16,16 @@ import {
   Github,
   Shield,
   Star,
-  Lock,
+  ChevronsUpDown,
+  Sparkles,
 } from "lucide-react";
 import { Turnstile } from "@marsidev/react-turnstile";
-
+import { cn } from "@/lib/utils";
+import SmoothDropdown from "@/components/ui/smooth-dropdown";
+import { buttonVariants } from "@/components/ui/button";
+import { NAMESPACES, namespaceUsage } from "@/lib/namespaces";
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const AVAILABLE_DOMAINS = [
-  { tld: "indevs.in", limitField: "domainLimit" },
-  { tld: "sryze.cc", limitField: "sryzeDomainsLimit" },
-  { tld: "ryzedns.org", limitField: "ryzeDnsDomainsLimit" },
-  { tld: "nx.kg", limitField: "nxKgDomainsLimit" },
-  { tld: "ryzn.pro", limitField: "ryznProDomainsLimit" },
-];
+const AVAILABLE_DOMAINS = NAMESPACES;
 
 export default function Register() {
   const [domain, setDomain] = useState("");
@@ -116,16 +115,16 @@ export default function Register() {
   }, []);
 
   const getUsage = useCallback(
-    (tld, limitField) => {
-      const used =
-        subdomains?.filter(
-          (s) => (s.domain || "indevs.in") === tld && !s.deletedAt
-        ).length || 0;
-      const limit = user?.[limitField] || 1;
-      return { used, limit };
-    },
+    (tld, limitField) => namespaceUsage(subdomains, user, { tld, limitField }),
     [subdomains, user]
   );
+
+  const rootParam = new URLSearchParams(location.search).get("root");
+  useEffect(() => {
+    if (rootParam && AVAILABLE_DOMAINS.some((d) => d.tld === rootParam)) {
+      setRootDomain(rootParam);
+    }
+  }, [rootParam]);
 
   const selectedMeta =
     AVAILABLE_DOMAINS.find((d) => d.tld === rootDomain) || AVAILABLE_DOMAINS[0];
@@ -242,8 +241,8 @@ export default function Register() {
 
     if (!captchaToken) {
       toast({
-        title: "Complete Verification",
-        description: "Complete the CAPTCHA verification to continue.",
+        title: "Verification Pending",
+        description: "Please wait a moment for security verification to complete.",
         variant: "destructive",
       });
       return;
@@ -279,292 +278,227 @@ export default function Register() {
     }
   };
 
+  const verified = Boolean(user?.githubVerified);
+  const nameReady = Boolean(isAvailable && !errorMsg);
+  const fqdn = `${domain || "your-project"}.${rootDomain}`;
+  const canSubmit =
+    nameReady && acceptedToS && canRegisterMore && verified;
+
+  const resetName = () => {
+    setIsAvailable(null);
+    setErrorMsg("");
+    setAcceptedToS(false);
+  };
+
+  let status;
+  if (domain.length === 0) {
+    status = { tone: "idle", text: "3 to 63 characters: lowercase letters, numbers and hyphens." };
+  } else if (domain.length < 3) {
+    status = { tone: "warn", icon: AlertCircle, text: "Domain name must be at least 3 characters." };
+  } else if (isChecking) {
+    status = { tone: "idle", icon: Loader2, spin: true, text: `Checking ${fqdn}...` };
+  } else if (errorMsg) {
+    status = { tone: "error", icon: XCircle, text: errorMsg };
+  } else if (isAvailable) {
+    status = { tone: "ok", icon: CheckCircle2, text: `${fqdn} is available and ready to delegate.` };
+  } else {
+    status = { tone: "idle", text: "Keep typing to check availability." };
+  }
+
   return (
-    <div className="flex flex-col flex-1">
+    <div className="space-y-6">
       <ConsoleHeader
-        eyebrow="New Allocation"
-        title="Register Domain"
-        description="Select a root namespace and claim a free subdomain with instant PowerDNS delegation."
+        eyebrow="New allocation"
+        title="Claim a subdomain"
+        description="Pick a name, choose a namespace, and it's live on Stackryze nameservers in seconds. Free, renewed every year."
       />
 
-      {/* Flush 5-Column Segmented Namespace Strip */}
-      <div
-        className="grid grid-cols-2 sm:grid-cols-5 gap-px bg-border border-b border-border"
-        role="tablist"
-        aria-label="Choose root domain namespace"
-      >
-        {AVAILABLE_DOMAINS.map(({ tld, limitField }) => {
-          const selected = rootDomain === tld;
-          const { used, limit } = getUsage(tld, limitField);
+      <Panel className="overflow-visible">
+        <PanelHeader
+          title="Subdomain name"
+          description="Search for your project name and pick a root namespace"
+          icon={Globe}
+          action={
+            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+              {domainsRegistered}/{domainLimit} on .{rootDomain}
+            </span>
+          }
+        />
 
-          return (
-            <button
-              key={tld}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setRootDomain(tld)}
-              className={`relative px-5 py-4 text-left flex items-center justify-between gap-2 ${selected
-                ? "bg-secondary/70 text-foreground"
-                : "bg-background text-muted-foreground hover:text-foreground hover:bg-secondary/25"
-                }`}
-            >
-              <span className="font-mono text-xs sm:text-sm font-medium">
-                .{tld}
-              </span>
-              <span
-                className={`font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded border ${selected
-                  ? "bg-card text-foreground border-border"
-                  : "bg-secondary/50 text-muted-foreground border-border"
-                  }`}
-              >
-                {used}/{limit}
-              </span>
-              {selected && (
-                <span
-                  className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground"
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+        <div className="p-4">
+          <div
+            className={cn(
+              "flex items-center gap-2 rounded-lg border bg-background/60 p-1 pl-3 transition-colors focus-within:border-signal/60",
+              status.tone === "error" ? "border-destructive/50" : status.tone === "ok" ? "border-signal/40" : "border-border"
+            )}
+          >
+            <Globe className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+            <input
+              id="register-domain-input"
+              type="text"
+              aria-label="Subdomain name"
+              value={domain}
+              onChange={(e) => {
+                const next = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
+                if (next === domain) return;
+                resetName();
+                setDomain(next);
+              }}
+              placeholder="your-project"
+              spellCheck={false}
+              autoComplete="off"
+              className="h-9 min-w-0 flex-1 bg-transparent font-mono text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
+            />
+            <SmoothDropdown
+              label="Choose root namespace"
+              placement="bottom-right"
+              closedWidth="auto"
+              closedHeight={36}
+              openWidth={240}
+              triggerClassName="gap-1.5 rounded-[inherit] bg-secondary px-3 font-mono text-[13px] text-foreground hover:bg-accent"
+              trigger={
+                <>
+                  .{rootDomain}
+                  <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                </>
+              }
+              items={[
+                { id: "h", heading: "Root namespace" },
+                ...NAMESPACES.map((ns) => {
+                  const { used, limit, full } = getUsage(ns.tld, ns.limitField);
+                  return {
+                    id: ns.tld,
+                    label: `.${ns.tld}`,
+                    mono: true,
+                    icon: Globe,
+                    active: ns.tld === rootDomain,
+                    hint: full ? "No slots left" : `${limit - used} left`,
+                    onSelect: () => {
+                      if (ns.tld !== rootDomain) resetName();
+                      setRootDomain(ns.tld);
+                    },
+                  };
+                }),
+              ]}
+            />
+          </div>
 
-      <div className="flex-1 p-6 sm:p-10">
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
-          <div className="p-6 sm:p-8 space-y-6">
-            {!canRegisterMore && (
-              <div className="flex items-start gap-3 p-4 bg-destructive/10 border border-destructive/25 rounded-lg">
-                <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1 text-xs sm:text-sm">
-                  <p className="font-semibold text-destructive">Registration Limit Reached</p>
-                  <p className="text-muted-foreground">
-                    Limit of {domainLimit} .{rootDomain} domain{domainLimit === 1 ? "" : "s"} reached.{" "}
+          <p
+            aria-live="polite"
+            className={cn(
+              "mt-2.5 flex min-h-5 items-center gap-1.5 text-xs",
+              status.tone === "ok" && "text-signal",
+              status.tone === "error" && "text-destructive",
+              status.tone === "warn" && "text-amber-500",
+              status.tone === "idle" && "text-muted-foreground"
+            )}
+          >
+            {status.icon && <status.icon className={cn("size-3.5 shrink-0", status.spin && "animate-spin")} aria-hidden="true" />}
+            <span className="min-w-0 truncate">{status.text}</span>
+          </p>
+
+          {!canRegisterMore && (
+            <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-destructive/25 bg-destructive/[0.07] px-3.5 py-3">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" strokeWidth={1.75} aria-hidden="true" />
+              <div className="space-y-0.5 text-xs">
+                <p className="font-semibold text-destructive">Registration limit reached</p>
+                <p className="text-muted-foreground">
+                  Limit of {domainLimit} .{rootDomain} domain{domainLimit === 1 ? "" : "s"} reached.{" "}
+                  <a href="https://discord.gg/wr7s97cfM7" target="_blank" rel="noopener noreferrer" className="text-foreground underline">
+                    Join Discord
+                  </a>{" "}
+                  or{" "}
+                  <a href="mailto:support@stackryze.com" className="text-foreground underline">
+                    email support
+                  </a>{" "}
+                  to request an increase.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {nameReady && canRegisterMore && (
+            <div className="mt-4 space-y-3 border-t border-border pt-4">
+              <p className="text-[13px] text-muted-foreground">
+                Claiming username of <span className="font-mono text-foreground">{domain}</span>
+              </p>
+
+              {verified ? (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-3 py-2.5">
+                  <label htmlFor="tos" className="cursor-pointer text-xs leading-relaxed text-muted-foreground">
+                    I agree to the{" "}
+                    <a href="/terms" target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">
+                      Terms of Service
+                    </a>{" "}
+                    and{" "}
+                    <a href="/privacy" target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">
+                      Privacy Policy
+                    </a>
+                    .
+                  </label>
+                  <Switch id="tos" checked={acceptedToS} onCheckedChange={(checked) => setAcceptedToS(Boolean(checked))} />
+                </div>
+              ) : (
+                <div className="space-y-2.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.07] px-3 py-2.5">
+                  <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                    <Shield className="mt-px size-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                    Star the Stackryze repository and verify your GitHub account to claim subdomains.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
                     <a
-                      href="https://discord.gg/wr7s97cfM7"
+                      href="https://github.com/stackryze/FreeDomains"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-foreground underline"
+                      className={buttonVariants({ variant: "secondary", size: "sm" })}
                     >
-                      Join Discord
-                    </a>{" "}
-                    or{" "}
+                      <Star className="size-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
+                      Star repo
+                    </a>
                     <a
-                      href="mailto:support@stackryze.com"
-                      className="text-foreground underline"
+                      href={`${API_BASE}/github/kyc/start?domain=${encodeURIComponent(domain)}&root=${encodeURIComponent(rootDomain)}`}
+                      className={buttonVariants({ variant: "default", size: "sm" })}
                     >
-                      email support
-                    </a>{" "}
-                    to request an increase.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="register-domain-input"
-                  className="text-xs font-medium text-muted-foreground"
-                >
-                  Subdomain Name
-                </label>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {domainsRegistered} of {domainLimit} used on .{rootDomain}
-                </span>
-              </div>
-
-              <div className="flex items-stretch">
-                <div className="relative flex-1 min-w-0">
-                  <Globe
-                    className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="register-domain-input"
-                    type="text"
-                    value={domain}
-                    onChange={(e) =>
-                      setDomain(
-                        e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
-                      )
-                    }
-                    placeholder="your-project"
-                    spellCheck={false}
-                    autoComplete="off"
-                    className="w-full h-11 pl-10 pr-10 rounded-l-lg border border-r-0 border-border bg-background font-mono text-sm sm:text-base text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-foreground/50"
-                  />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    {isChecking && (
-                      <Loader2 className="w-4 h-4 text-muted-foreground animate-spin" aria-hidden="true" />
-                    )}
-                    {!isChecking && isAvailable === true && (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-                    )}
-                    {!isChecking && isAvailable === false && domain.length >= 3 && (
-                      <XCircle className="w-4 h-4 text-destructive" aria-hidden="true" />
-                    )}
+                      <Github className="size-3.5" aria-hidden="true" />
+                      Verify GitHub
+                    </a>
                   </div>
-                </div>
-
-                <div className="h-11 px-4 flex items-center bg-secondary border border-border rounded-r-lg font-mono text-sm text-foreground shrink-0 select-none">
-                  .{rootDomain}
-                </div>
-              </div>
-
-              {domain.length > 0 && domain.length < 3 && (
-                <p className="text-xs text-amber-500 flex items-center gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Domain name must be at least 3 characters.</span>
-                </p>
-              )}
-
-              {errorMsg && domain.length >= 3 && (
-                <p className="text-xs text-destructive flex items-center gap-1.5">
-                  <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{errorMsg}</span>
-                </p>
-              )}
-
-              {isAvailable && !errorMsg && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
-                  <div className="flex items-center gap-2 text-xs font-mono text-foreground">
-                    <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
-                    <span>
-                      https://<strong>{domain}.{rootDomain}</strong>
-                    </span>
-                  </div>
-                  <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                    Available — ready to delegate
-                  </span>
                 </div>
               )}
             </div>
+          )}
+        </div>
 
-            {!user?.githubVerified && (
-              <div className="bg-amber-500/10 border border-amber-500/25 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
-                  <div className="space-y-0.5">
-                    <h3 className="text-sm font-semibold text-foreground">
-                      GitHub Verification Required
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Star the Stackryze repository and verify your GitHub account to claim subdomains.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 shrink-0">
-                  <a
-                    href="https://github.com/stackryze/FreeDomains"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-card text-foreground font-medium text-xs border border-border hover:bg-secondary rounded-full"
-                  >
-                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" aria-hidden="true" />
-                    <span>Star Repo</span>
-                  </a>
-                  <a
-                    href={`${API_BASE}/github/kyc/start?domain=${encodeURIComponent(
-                      domain
-                    )}&root=${encodeURIComponent(rootDomain)}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-foreground text-background font-medium text-xs hover:bg-foreground/90 rounded-full"
-                  >
-                    <Github className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Verify GitHub</span>
-                  </a>
-                </div>
-              </div>
-            )}
-
-            {isAvailable && user?.githubVerified && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4 rounded-lg bg-secondary/35 border border-border px-4 py-3.5">
-                  <div className="space-y-0.5">
-                    <label htmlFor="tos" className="text-sm font-medium text-foreground block cursor-pointer">
-                      Accept Registry Policies
-                    </label>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      I agree to the{" "}
-                      <a
-                        href="/terms"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-foreground underline underline-offset-4"
-                      >
-                        Terms of Service
-                      </a>{" "}
-                      and{" "}
-                      <a
-                        href="/privacy"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-foreground underline underline-offset-4"
-                      >
-                        Privacy Policy
-                      </a>
-                      .
-                    </p>
-                  </div>
-                  <Switch
-                    id="tos"
-                    checked={acceptedToS}
-                    onCheckedChange={(checked) => setAcceptedToS(Boolean(checked))}
-                  />
-                </div>
-
-                {!import.meta.env.DEV && (
-                  <div className="flex justify-center pt-1 min-h-[65px]">
-                    <Turnstile
-                      siteKey={
-                        import.meta.env.VITE_TURNSTILE_SITE_KEY ||
-                        "1x00000000000000000000AA"
-                      }
-                      onSuccess={(token) => setCaptchaToken(token)}
-                      onExpire={() => setCaptchaToken(null)}
-                      onError={() => setCaptchaToken(null)}
-                      options={{
-                        theme: "auto",
-                        size: "normal",
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
+        {!import.meta.env.DEV && nameReady && verified && (
+          <div className="sr-only" aria-hidden="true">
+            <Turnstile
+              siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY || "1x00000000000000000000AA"}
+              onSuccess={(token) => setCaptchaToken(token)}
+              onExpire={() => setCaptchaToken(null)}
+              onError={() => setCaptchaToken(null)}
+              options={{ theme: "auto", size: "invisible" }}
+            />
           </div>
+        )}
 
-          <div className="px-6 sm:px-8 py-4 border-t border-border bg-secondary/25 flex flex-wrap items-center justify-end gap-4">
-            <button
-              type="button"
-              onClick={handleRegister}
-              disabled={
-                !isAvailable ||
-                !acceptedToS ||
-                !captchaToken ||
-                isSubmitting ||
-                !canRegisterMore ||
-                !user?.githubVerified
-              }
-              className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-foreground text-background font-medium text-sm hover:bg-foreground/90 disabled:opacity-40"
-            >
+        {canSubmit && (
+          <div className="flex items-center justify-between gap-3 border-t border-border bg-secondary/20 px-4 py-3">
+            <p className="text-xs text-muted-foreground">All set. Ready to claim.</p>
+            <button type="button" onClick={handleRegister} disabled={isSubmitting} className={buttonVariants({ variant: "signal", size: "sm" })}>
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Registering…</span>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  Registering...
                 </>
               ) : (
-                <span>
-                  {domain && isAvailable
-                    ? `Register ${domain}.${rootDomain}`
-                    : "Register Domain"}
-                </span>
+                <>
+                  <Sparkles className="size-3.5" aria-hidden="true" />
+                  <span className="max-w-[16rem] truncate">Claim {domain}.{rootDomain}</span>
+                </>
               )}
             </button>
           </div>
-        </div>
-      </div>
+        )}
+      </Panel>
     </div>
   );
 }

@@ -265,23 +265,23 @@ export default function Domains() {
 
         {/* Crisp Single-Line Vercel Domains Table */}
         <div className="rounded-lg border border-border bg-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div>
+            <table className="w-full table-fixed text-left border-collapse">
               <thead className="border-b border-border bg-secondary/25">
                 <tr>
                   <th className="px-5 py-3 text-xs font-medium text-muted-foreground">
                     Domain
                   </th>
-                  <th className="px-5 py-3 text-xs font-medium text-muted-foreground hidden md:table-cell">
+                  <th className="w-[30%] px-5 py-3 text-xs font-medium text-muted-foreground hidden md:table-cell">
                     Nameservers
                   </th>
-                  <th className="px-5 py-3 text-xs font-medium text-muted-foreground hidden sm:table-cell">
+                  <th className="w-[124px] px-4 py-3 text-xs font-medium text-muted-foreground hidden sm:table-cell">
                     Status
                   </th>
-                  <th className="px-5 py-3 text-xs font-medium text-muted-foreground hidden lg:table-cell">
+                  <th className="w-[124px] px-4 py-3 text-xs font-medium text-muted-foreground hidden lg:table-cell">
                     Expires
                   </th>
-                  <th className="px-5 py-3 text-right text-xs font-medium text-muted-foreground">
+                  <th className="w-[224px] px-5 py-3 text-right text-xs font-medium text-muted-foreground">
                     Actions
                   </th>
                 </tr>
@@ -346,7 +346,7 @@ export default function Domains() {
                             <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
                             <Link
                               to={`/domains/${domain._id}`}
-                              className="font-mono text-sm hover:underline truncate"
+                              className="min-w-0 font-mono text-sm hover:underline truncate"
                             >
                               <span className="text-foreground font-medium">{domain.name}</span>
                               <span className="text-muted-foreground">.{root}</span>
@@ -388,11 +388,11 @@ export default function Domains() {
                         <td className="px-5 py-3.5 hidden md:table-cell align-middle">
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <div className="inline-flex items-center gap-2 font-mono text-xs max-w-[260px] cursor-default">
+                              <div className="flex min-w-0 items-center gap-2 font-mono text-xs cursor-default">
                                 <span className="px-1.5 py-0.5 rounded bg-secondary border border-border text-[10px] uppercase tracking-wider text-foreground shrink-0">
                                   {isStackNS ? "StackNS" : "External"}
                                 </span>
-                                <span className="text-muted-foreground truncate">
+                                <span className="min-w-0 truncate text-muted-foreground">
                                   {effectiveNs[0]}
                                 </span>
                                 {effectiveNs.length > 1 && (
@@ -410,25 +410,25 @@ export default function Domains() {
                           </Tooltip>
                         </td>
 
-                        <td className="px-5 py-3.5 hidden sm:table-cell align-middle whitespace-nowrap">
+                        <td className="px-4 py-3.5 hidden sm:table-cell align-middle whitespace-nowrap">
                           <StatusBadge status={domain.status} />
                         </td>
 
-                        <td className="px-5 py-3.5 hidden lg:table-cell align-middle whitespace-nowrap">
-                          <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+                        <td className="px-4 py-3.5 hidden lg:table-cell align-middle whitespace-nowrap">
+                          <div className="flex flex-col gap-0.5 font-mono text-xs tabular-nums">
                             <span className="text-foreground">
                               {domain.expiresAt
                                 ? new Date(domain.expiresAt).toLocaleDateString("en-GB")
                                 : "N/A"}
                             </span>
                             {isExpiringSoon && (
-                              <span className="text-amber-500">
-                                ({daysUntilExpiry}d left)
+                              <span className="text-[11px] text-amber-500">
+                                {daysUntilExpiry}d left
                               </span>
                             )}
                             {isGracePeriod && (
-                              <span className="text-destructive">
-                                (Grace period)
+                              <span className="text-[11px] text-destructive">
+                                Grace period
                               </span>
                             )}
                           </div>

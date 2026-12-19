@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { subdomainAPI } from "@/lib/api";
-import { DEMO_ACTIVITIES, IS_LOCAL_DEMO } from "@/lib/demo-data";
 import { ConsoleHeader } from "@/components/dashboard/ConsoleHeader";
 import {
   Clock,
@@ -24,11 +23,6 @@ export default function History() {
   const itemsPerPage = 15;
 
   const fetchActivities = async () => {
-    if (IS_LOCAL_DEMO) {
-      setActivities(DEMO_ACTIVITIES);
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     setError(null);
     try {

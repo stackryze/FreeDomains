@@ -1,0 +1,361 @@
+.lp {
+  --lp-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --lp-spring-soft: cubic-bezier(0.22, 1.24, 0.36, 1);
+  color-scheme: dark;
+}
+
+/* Square corners are the marketing look; the floating nav and menus opt back in below. */
+.lp,
+.lp *,
+.lp *::before,
+.lp *::after {
+  border-radius: 0 !important;
+}
+.lp .animate-spin,
+.lp .lp-round {
+  border-radius: 999px !important;
+}
+.lp .lp-soft,
+.lp .lp-soft::before {
+  border-radius: 8px !important;
+}
+.lp .lp-soft-lg {
+  border-radius: 12px !important;
+}
+
+.lp :focus-visible {
+  outline: 2px solid var(--color-iris);
+  outline-offset: 2px;
+}
+
+.lp ::selection {
+  background: var(--color-iris);
+  color: var(--color-ink);
+}
+
+/* Fixed, pointer-less grain so the onyx surfaces never read as flat vectors. */
+.lp-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.lp-container {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 768px) {
+  .lp-container { padding-inline: 2rem; }
+}
+
+.lp-hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 10px);
+}
+.lp-hatch-dark {
+  background-image: repeating-linear-gradient(135deg, rgb(9 9 11 / 0.09) 0 2px, transparent 2px 14px);
+}
+.lp-matrix {
+  background-image: linear-gradient(rgb(167 139 250 / 0.05) 1px, transparent 1px);
+  background-size: 100% 6px;
+}
+
+/* ---- Entry motion ---- */
+.lp-reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  transition:
+    opacity 0.38s ease-out var(--d, 0ms),
+    transform 0.64s var(--lp-spring) var(--d, 0ms);
+}
+.lp-reveal.is-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.lp-hero-in {
+  animation: lp-hero-fade 700ms var(--lp-spring-soft) var(--d, 0ms) both;
+}
+@keyframes lp-hero-fade {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lp-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lp-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes lp-pulse {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(3.4); opacity: 0; }
+}
+
+.lp-cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  background: var(--color-iris);
+  vertical-align: -0.12em;
+  animation: lp-blink 1s steps(1) infinite;
+}
+@keyframes lp-blink { 50% { opacity: 0; } }
+
+/* Namespace showcase: the label slides in from below each time the root changes. */
+.lp-swap {
+  animation: lp-swap 520ms var(--lp-spring-soft) both;
+}
+@keyframes lp-swap {
+  from { opacity: 0; transform: translateY(0.35em); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* ---- Buttons ---- */
+.lp-spring-btn {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 380ms var(--lp-spring);
+}
+.lp-spring-btn:active {
+  transform: scale(0.96);
+}
+.lp-spring-icon {
+  transition: transform 360ms var(--lp-spring);
+}
+
+/* Underlined text button whose fill rises from the baseline on hover. */
+.lp-try-btn {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid transparent;
+  border-bottom: 1px solid currentColor;
+  font-weight: 600;
+  transition: color 240ms ease, border-color 240ms ease;
+}
+.lp-try-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--lp-try-fill, var(--color-iris-deep));
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 380ms var(--lp-spring);
+  z-index: 0;
+}
+.lp-try-btn > * {
+  position: relative;
+  z-index: 1;
+}
+.lp-try-btn .lp-try-arrow {
+  transition: transform 360ms var(--lp-spring);
+}
+.lp-try-btn .lp-donate-heart {
+  fill: transparent;
+  transition: fill 220ms ease, color 220ms ease, transform 380ms var(--lp-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-try-btn:hover { color: #fff; }
+  .lp-try-btn:hover::before { transform: scaleY(1); }
+  .lp-try-btn:hover .lp-try-arrow { transform: translate(2px, -2px); }
+  .lp-try-btn:hover .lp-donate-heart {
+    fill: #ff3b5c;
+    color: #ff3b5c;
+    transform: scale(1.16);
+  }
+}
+.lp-try-btn:focus-visible { color: #fff; }
+.lp-try-btn:focus-visible::before { transform: scaleY(1); }
+
+/* Tab buttons with an auto-advance progress bar. */
+.lp-tab-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--color-line-strong);
+  color: var(--color-dim);
+  transition: color 240ms ease, border-color 240ms ease;
+}
+.lp-tab-btn.is-active {
+  border-bottom-color: var(--color-iris);
+  color: var(--color-iris);
+}
+.lp-tab-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-iris-deep);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 380ms var(--lp-spring);
+  z-index: -1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-tab-btn:hover {
+    color: #fff;
+    border-bottom-color: var(--color-iris);
+  }
+  .lp-tab-btn:hover::before { transform: scaleY(1); }
+}
+.lp-tab-btn:focus-visible { color: #fff; }
+.lp-tab-btn:focus-visible::before { transform: scaleY(1); }
+.lp-tab-progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--color-iris);
+  transform-origin: left center;
+  animation: lp-tab-fill var(--lp-tab-ms, 4200ms) linear forwards;
+}
+@keyframes lp-tab-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---- Domain search field ---- */
+.lp-search {
+  transition: border-color 220ms ease, box-shadow 320ms ease, background-color 220ms ease;
+}
+.lp-search:focus-within {
+  border-color: var(--color-iris);
+  box-shadow: 0 0 0 1px var(--color-iris), 0 24px 60px -28px rgb(167 139 250 / 0.45);
+  background-color: rgb(15 15 17 / 0.92);
+}
+.lp-search[data-state="available"] {
+  border-color: rgb(167 139 250 / 0.7);
+}
+.lp-search[data-state="taken"] {
+  border-color: rgb(248 113 113 / 0.55);
+}
+
+/* ---- Navigation ---- */
+.lp-nav-wrap {
+  padding-inline: 0;
+  transition: padding-inline 540ms var(--lp-spring-soft);
+}
+.lp-nav-wrap.is-scrolled {
+  padding-inline: max(1rem, calc(50% - 31rem));
+}
+.lp-nav-bar {
+  height: 4.5rem;
+  border: 1px solid transparent;
+  background-color: rgb(9 9 11 / 0);
+  transition:
+    transform 560ms var(--lp-spring),
+    height 480ms var(--lp-spring-soft),
+    background-color 280ms ease,
+    border-color 280ms ease,
+    box-shadow 320ms ease;
+}
+.lp-nav-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(9 9 11 / 0.72) 0%, rgb(9 9 11 / 0) 100%);
+  transition: opacity 260ms ease;
+}
+.lp-nav-wrap.is-scrolled .lp-nav-bar {
+  height: 3.5rem;
+  border-color: var(--color-line-strong);
+  background-color: rgb(20 19 24 / 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px -16px rgb(10 6 24 / 0.85);
+  transform: translateY(0.75rem);
+}
+.lp-nav-wrap.is-scrolled .lp-nav-bar::before { opacity: 0; }
+@media (min-width: 768px) {
+  .lp-nav-wrap.is-scrolled .lp-nav-bar { transform: translateY(0.875rem); }
+}
+.lp .lp-nav-wrap.is-scrolled .lp-nav-bar,
+.lp .lp-nav-wrap #lp-mobile-nav,
+.lp .lp-menu {
+  border-radius: 8px !important;
+}
+.lp .lp-nav-wrap .lp-spring-btn,
+.lp .lp-nav-wrap button,
+.lp .lp-nav-wrap a,
+.lp .lp-menu a {
+  border-radius: 6px !important;
+}
+.lp-nav-inner {
+  width: 100%;
+  max-width: 84rem;
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  transition: padding-inline 520ms var(--lp-spring-soft);
+}
+@media (min-width: 768px) {
+  .lp-nav-inner { padding-inline: 2rem; }
+  .lp-nav-wrap.is-scrolled .lp-nav-inner { padding-inline: 1.25rem; }
+}
+.lp-nav-menu-in {
+  transform-origin: top center;
+  animation: lp-menu-bounce 420ms var(--lp-spring) both;
+}
+@keyframes lp-menu-bounce {
+  from { opacity: 0; transform: translateY(-8px) scaleY(0.94); }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
+/* ---- Footer wordmark ---- */
+.lp-footer-wordmark {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(3.5rem, 15.5vw, 14rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  background: linear-gradient(
+    180deg,
+    rgb(167 139 250 / 0.3) 0%,
+    rgb(167 139 250 / 0.13) 50%,
+    rgb(167 139 250 / 0.02) 86%,
+    rgb(9 9 11 / 0) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-nav-wrap,
+  .lp-nav-bar,
+  .lp-nav-bar::before,
+  .lp-nav-inner,
+  .lp-spring-btn,
+  .lp-spring-icon,
+  .lp-try-btn,
+  .lp-try-btn::before,
+  .lp-tab-btn,
+  .lp-tab-btn::before,
+  .lp-search { transition: none; }
+  .lp-nav-menu-in,
+  .lp-hero-in,
+  .lp-swap,
+  .lp-cursor,
+  .lp-pulse { animation: none; }
+  .lp-tab-progress { animation: none; transform: scaleX(1); }
+  .lp-reveal { opacity: 1; transform: none; transition: none; }
+}
