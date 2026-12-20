@@ -1,17 +1,28 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Loader2, X } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import LogoMark from "@/components/app/LogoMark";
 
 export default function AuthCard({ title, subtitle, note, error, onDismissError, footer }) {
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.add("onyx");
     return () => document.documentElement.classList.remove("onyx");
   }, []);
+
+  // Returning here via Back restores the page mid-redirect; re-enable the button.
+  useEffect(() => {
+    const onPageShow = (e) => {
+      if (e.persisted) setRedirecting(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
+  if (user && !error) return <Navigate to="/dashboard" replace />;
 
   const handleContinue = () => {
     setRedirecting(true);

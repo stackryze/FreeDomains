@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Check, Loader2, X } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
 import { API_URL, NAMESPACES } from "./data";
 
 function validate(name) {
@@ -13,6 +14,7 @@ function validate(name) {
 
 export default function DomainSearch() {
   const navigate = useNavigate();
+  const { isAuthed } = useAuth();
   const [name, setName] = useState("");
   const [tld, setTld] = useState(NAMESPACES[0].tld);
   const [checking, setChecking] = useState(false);
@@ -47,7 +49,7 @@ export default function DomainSearch() {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (result?.ok) navigate("/login");
+    if (result?.ok) navigate(isAuthed ? "/register" : "/login");
     else check();
   };
 

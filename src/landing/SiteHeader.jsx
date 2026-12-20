@@ -20,7 +20,7 @@ function NavItem({ link, className, onClick }) {
 }
 
 export default function SiteHeader() {
-  const { user } = useAuth();
+  const { isAuthed } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const sentinel = useRef(null);
@@ -74,7 +74,7 @@ export default function SiteHeader() {
             </nav>
 
             <div className="hidden items-center gap-2 justify-self-end lg:flex">
-              {user ? (
+              {isAuthed ? (
                 <Btn to="/dashboard" size="sm" icon={false}>Dashboard</Btn>
               ) : (
                 <>
@@ -117,7 +117,7 @@ export default function SiteHeader() {
                   />
                 ))}
                 <div className="flex gap-2 py-4">
-                  {user ? (
+                  {isAuthed ? (
                     <Btn to="/dashboard" size="sm" className="flex-1 justify-center">Dashboard</Btn>
                   ) : (
                     <>
