@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { ConsoleHeader } from "@/components/dashboard/ConsoleHeader";
+import { SUPPORT_URL } from "@/lib/utils";
 import {
   Shield,
   Scale,
   LifeBuoy,
   AlertTriangle,
-  MessageCircle,
   FileText,
   ChevronDown,
   ChevronUp,
@@ -70,7 +70,7 @@ const faqs = [
   },
   {
     q: "How many domains can I register?",
-    a: "Once verified, default quotas allow 1 subdomain per extension (.indevs.in, .sryze.cc, .ryzedns.org, .nx.kg, and .ryzn.pro). Higher limits can be requested via Discord or support@stackryze.com.",
+    a: "Once verified, default quotas allow 1 subdomain per extension (.indevs.in, .sryze.cc, .ryzedns.org, .nx.kg, and .ryzn.pro). Higher limits can be requested by opening a support ticket at auth.stackryze.com.",
   },
   {
     q: "Do domains expire?",
@@ -120,7 +120,8 @@ const contacts = [
   {
     icon: LifeBuoy,
     title: "General Support",
-    email: "support@stackryze.com",
+    href: SUPPORT_URL,
+    label: "Open a support ticket",
     desc: "Account access, registration, and quota requests",
   },
   {
@@ -167,13 +168,13 @@ export default function Help() {
               <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
             </a>
             <a
-              href="https://discord.gg/wr7s97cfM7"
+              href={SUPPORT_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-foreground text-background text-sm font-medium hover:bg-foreground/90"
             >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              <span>Discord</span>
+              <LifeBuoy className="w-4 h-4" aria-hidden="true" />
+              <span>Open a support ticket</span>
             </a>
           </>
         }
@@ -231,8 +232,9 @@ export default function Help() {
             const IconComp = contact.icon;
             return (
               <a
-                key={contact.email}
-                href={`mailto:${contact.email}`}
+                key={contact.title}
+                href={contact.href || `mailto:${contact.email}`}
+                {...(contact.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-secondary/35"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -243,7 +245,7 @@ export default function Help() {
                   </div>
                 </div>
                 <span className="font-mono text-xs text-foreground shrink-0">
-                  {contact.email}
+                  {contact.label || contact.email}
                 </span>
               </a>
             );

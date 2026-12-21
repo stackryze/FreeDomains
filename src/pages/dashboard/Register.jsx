@@ -20,7 +20,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Turnstile } from "@marsidev/react-turnstile";
-import { cn } from "@/lib/utils";
+import { cn, SUPPORT_URL } from "@/lib/utils";
 import SmoothDropdown from "@/components/ui/smooth-dropdown";
 import { buttonVariants } from "@/components/ui/button";
 import { NAMESPACES, namespaceUsage } from "@/lib/namespaces";
@@ -404,12 +404,8 @@ export default function Register() {
                 <p className="font-semibold text-destructive">Registration limit reached</p>
                 <p className="text-muted-foreground">
                   Limit of {domainLimit} .{rootDomain} domain{domainLimit === 1 ? "" : "s"} reached.{" "}
-                  <a href="https://discord.gg/wr7s97cfM7" target="_blank" rel="noopener noreferrer" className="text-foreground underline">
-                    Join Discord
-                  </a>{" "}
-                  or{" "}
-                  <a href="mailto:support@stackryze.com" className="text-foreground underline">
-                    email support
+                  <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-foreground underline">
+                    Open a support ticket
                   </a>{" "}
                   to request an increase.
                 </p>

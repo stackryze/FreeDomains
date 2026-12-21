@@ -1,4 +1,5 @@
 import { LegalLayout } from "@/layouts/LegalLayout";
+import { SUPPORT_URL } from "@/lib/utils";
 
 export function Privacy() {
     return (
@@ -144,7 +145,7 @@ export function Privacy() {
                 <li>Deletion of your account and data</li>
             </ul>
             <p>
-                These rights are subject to applicable Indian law and the legal requirements of your jurisdiction. Contact <a href="mailto:privacy@stackryze.com" className="text-signal hover:underline font-medium">privacy@stackryze.com</a> or <a href="mailto:support@stackryze.com" className="text-signal hover:underline font-medium">support@stackryze.com</a> to exercise these rights. Requests may require verification of account ownership before processing. Response time: 5–10 business days.
+                These rights are subject to applicable Indian law and the legal requirements of your jurisdiction. Contact <a href="mailto:privacy@stackryze.com" className="text-signal hover:underline font-medium">privacy@stackryze.com</a> or <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline font-medium">open a support ticket</a> to exercise these rights. Requests may require verification of account ownership before processing. Response time: 5–10 business days.
             </p>
 
             <h3>8.1. For European Union Users</h3>
@@ -198,7 +199,7 @@ export function Privacy() {
             <h3>14. Contact Information</h3>
             <ul className="list-none pl-0 space-y-2">
                 <li>Privacy Inquiries: <a href="mailto:privacy@stackryze.com" className="text-signal hover:underline font-medium">privacy@stackryze.com</a></li>
-                <li>General Support: <a href="mailto:support@stackryze.com" className="text-signal hover:underline font-medium">support@stackryze.com</a></li>
+                <li>General Support: <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline font-medium">open a support ticket</a></li>
                 <li>Security Issues: <a href="mailto:security@stackryze.com" className="text-signal hover:underline font-medium">security@stackryze.com</a></li>
                 <li>Abuse Reports: <a href="mailto:reportabuse@stackryze.com" className="text-signal hover:underline font-medium">reportabuse@stackryze.com</a></li>
             </ul>
