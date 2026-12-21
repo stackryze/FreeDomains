@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer-section";
+import { SUPPORT_URL } from "@/lib/utils";
 import {
   Globe,
   Code,
@@ -38,7 +39,7 @@ const pillars = [
 ];
 
 const channels = [
-  { label: "Support", address: "support@stackryze.com" },
+  { label: "Support", address: "Open a support ticket", href: SUPPORT_URL },
   { label: "Abuse", address: "reportabuse@stackryze.com" },
   { label: "Security", address: "security@stackryze.com" },
 ];
@@ -119,8 +120,9 @@ export function About() {
             <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
               {channels.map((ch) => (
                 <a
-                  key={ch.address}
-                  href={`mailto:${ch.address}`}
+                  key={ch.label}
+                  href={ch.href || `mailto:${ch.address}`}
+                  {...(ch.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   className="px-6 py-4 hover:bg-secondary/40 transition-colors flex flex-col gap-0.5"
                 >
                   <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider">
@@ -144,12 +146,12 @@ export function About() {
                 <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
               </a>
               <a
-                href="https://discord.gg/wr7s97cfM7"
+                href={SUPPORT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-4 flex items-center justify-between text-xs font-mono text-foreground hover:bg-secondary/40 transition-colors"
               >
-                <span>Discord</span>
+                <span>Support tickets</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
               </a>
             </div>

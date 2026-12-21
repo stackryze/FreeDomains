@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { useDashboard } from "@/context/dashboard-context";
 import { useToast } from "@/hooks/use-toast";
 import { subdomainAPI } from "@/lib/api";
+import { SUPPORT_URL } from "@/lib/utils";
 import { useAuth } from "@/context/auth-context";
 import { ConsoleHeader } from "@/components/dashboard/ConsoleHeader";
 import {
@@ -342,19 +343,12 @@ export default function Register() {
                   <p className="text-muted-foreground">
                     Limit of {domainLimit} .{rootDomain} domain{domainLimit === 1 ? "" : "s"} reached.{" "}
                     <a
-                      href="https://discord.gg/wr7s97cfM7"
+                      href={SUPPORT_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-foreground underline"
                     >
-                      Join Discord
-                    </a>{" "}
-                    or{" "}
-                    <a
-                      href="mailto:support@stackryze.com"
-                      className="text-foreground underline"
-                    >
-                      email support
+                      Open a support ticket
                     </a>{" "}
                     to request an increase.
                   </p>

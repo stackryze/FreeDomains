@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { Loader2, AlertCircle } from "lucide-react";
 import { subdomainAPI } from "../lib/api";
+import { SUPPORT_URL } from "../lib/utils";
 import { useToast } from "../hooks/use-toast";
 
 export default function CompleteProfile() {
@@ -235,7 +236,7 @@ export default function CompleteProfile() {
             </div>
 
             <div className="mt-6 text-center text-xs text-muted-foreground">
-                Need help? <a href="https://discord.gg/wr7s97cfM7" target="_blank" rel="noopener noreferrer" className="text-foreground font-medium hover:text-signal transition-colors underline-offset-4 hover:underline">Join our Discord</a> or email <a href="mailto:support@stackryze.com" className="text-foreground font-medium hover:text-signal transition-colors underline-offset-4 hover:underline">support@stackryze.com</a>
+                Need help? <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-foreground font-medium hover:text-signal transition-colors underline-offset-4 hover:underline">Open a support ticket</a>
             </div>
 
             <p className="mt-8 text-xs text-muted-foreground/60">

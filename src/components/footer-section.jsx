@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { SUPPORT_URL } from "@/lib/utils";
 
 export function Footer() {
     return (
@@ -161,10 +162,12 @@ export function Footer() {
                                 </li>
                                 <li>
                                     <a
-                                        href="mailto:support@stackryze.com"
+                                        href={SUPPORT_URL}
+                                        target="_blank"
+                                        rel="noreferrer"
                                         className="text-muted-foreground hover:text-foreground transition-colors"
                                     >
-                                        Contact
+                                        Support tickets
                                     </a>
                                 </li>
                             </ul>
