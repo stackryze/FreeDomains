@@ -1,4 +1,5 @@
 import { LegalLayout } from "@/layouts/LegalLayout";
+import { SUPPORT_URL } from "@/lib/utils";
 
 export function Terms() {
     return (
@@ -171,7 +172,7 @@ export function Terms() {
 
             <h3>13. Contact Information</h3>
             <ul className="list-none pl-0 space-y-2">
-                <li>General Support: <a href="mailto:support@stackryze.com" className="text-signal hover:underline font-medium">support@stackryze.com</a></li>
+                <li>General Support: <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline font-medium">open a support ticket</a></li>
                 <li>Abuse Reports: <a href="mailto:reportabuse@stackryze.com" className="text-signal hover:underline font-medium">reportabuse@stackryze.com</a></li>
                 <li>Legal Inquiries: <a href="mailto:legal@stackryze.com" className="text-signal hover:underline font-medium">legal@stackryze.com</a></li>
             </ul>

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useDashboard } from "@/context/dashboard-context";
 import { useToast } from "@/hooks/use-toast";
 import { subdomainAPI } from "@/lib/api";
+import { SUPPORT_URL } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ConsoleHeader } from "@/components/dashboard/ConsoleHeader";
@@ -359,7 +360,7 @@ export default function DomainDetail() {
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-5 py-3.5 flex items-start gap-3">
           <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">Domain Locked:</strong> Deletion request is under review (within 48 hours). Contact support to cancel.
+            <strong className="text-foreground">Domain Locked:</strong> Deletion request is under review (within 48 hours). To cancel, <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-foreground underline">open a support ticket</a>.
           </p>
         </div>
       )}
@@ -368,7 +369,7 @@ export default function DomainDetail() {
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-5 py-3.5 flex items-start gap-3">
           <AlertCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-muted-foreground">
-            <strong className="text-destructive">Domain Suspended:</strong> DNS resolution is disabled by an administrator. Contact support if you believe this is an error.
+            <strong className="text-destructive">Domain Suspended:</strong> DNS resolution is disabled by an administrator. If you believe this is an error, <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-foreground underline">open a support ticket</a>.
           </p>
         </div>
       )}
