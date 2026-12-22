@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
 import { useDashboard } from "@/context/dashboard-context";
@@ -38,6 +38,8 @@ export default function Register() {
   const [captchaToken, setCaptchaToken] = useState(
     import.meta.env.DEV ? "dev-bypass" : null
   );
+  const [captchaError, setCaptchaError] = useState(false);
+  const turnstileRef = useRef(null);
 
   const { subdomains, refresh } = useDashboard();
   const { user, checkAuth } = useAuth();
@@ -241,8 +243,10 @@ export default function Register() {
 
     if (!captchaToken) {
       toast({
-        title: "Verification Pending",
-        description: "Please wait a moment for security verification to complete.",
+        title: captchaError ? "Verification Failed" : "Verification Pending",
+        description: captchaError
+          ? "Security verification failed to load. Please retry or disable ad/script blockers for this page."
+          : "Please complete the security verification below before registering.",
         variant: "destructive",
       });
       return;
@@ -266,6 +270,10 @@ export default function Register() {
       await refresh();
       navigate("/my-domains");
     } catch (error) {
+      if (!import.meta.env.DEV) {
+        setCaptchaToken(null);
+        turnstileRef.current?.reset();
+      }
       toast({
         title: "Registration Failed",
         description:
@@ -465,14 +473,39 @@ export default function Register() {
         </div>
 
         {!import.meta.env.DEV && nameReady && verified && (
-          <div className="sr-only" aria-hidden="true">
+          <div className="flex flex-col items-center gap-2 border-t border-border px-4 py-3">
             <Turnstile
+              ref={turnstileRef}
               siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY || "1x00000000000000000000AA"}
-              onSuccess={(token) => setCaptchaToken(token)}
-              onExpire={() => setCaptchaToken(null)}
-              onError={() => setCaptchaToken(null)}
-              options={{ theme: "auto", size: "invisible" }}
+              onSuccess={(token) => {
+                setCaptchaError(false);
+                setCaptchaToken(token);
+              }}
+              onExpire={() => {
+                setCaptchaToken(null);
+                turnstileRef.current?.reset();
+              }}
+              onError={() => {
+                setCaptchaToken(null);
+                setCaptchaError(true);
+              }}
+              options={{ theme: "auto" }}
             />
+            {captchaError && (
+              <div className="flex items-center gap-2 text-xs text-destructive">
+                <span>Security verification failed.</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCaptchaError(false);
+                    turnstileRef.current?.reset();
+                  }}
+                  className="underline font-medium text-foreground hover:text-signal"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
           </div>
         )}
 
