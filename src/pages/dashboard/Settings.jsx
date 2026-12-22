@@ -42,6 +42,13 @@ export default function Settings() {
         newEmail
       )}`;
     } catch (err) {
+      if (err.code === "FREEDOMAINS-ACCOUNT-008") {
+        toast.error("Please sign in again to confirm it's you, then update your email.");
+        setTimeout(() => {
+          window.location.href = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/auth/sso?reauth=1`;
+        }, 1500);
+        return;
+      }
       toast.error(err.message || "Failed to update email");
     } finally {
       setEmailLoading(false);

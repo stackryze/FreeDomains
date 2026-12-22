@@ -152,10 +152,10 @@ export default function VerifyEmail() {
 
                         <div className="space-y-3">
                             <a
-                                href={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/auth/github`}
+                                href={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/auth/sso?reauth=1`}
                                 className="block w-full bg-foreground text-background py-3.5 rounded-xl font-semibold text-sm hover:bg-signal hover:text-signal-foreground transition-all duration-200 shadow-sm"
                             >
-                                Re-authenticate with GitHub
+                                Sign in again
                             </a>
                             <p className="text-xs text-muted-foreground">
                                 You'll be prompted to update your email after login

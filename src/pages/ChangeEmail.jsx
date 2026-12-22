@@ -82,15 +82,14 @@ export default function ChangeEmail() {
         } catch (err) {
             console.error("Email change failed", err);
 
-            // Handle GitHub re-authentication requirement
             if (err.code === 'FREEDOMAINS-ACCOUNT-008' || err.data?.error === 'github_reauth_required') {
                 toast({
                     variant: "destructive",
                     title: "Re-authentication Required",
-                    description: "Please log in with GitHub again to change your email.",
+                    description: "Please sign in again to confirm it's you, then update your email.",
                 });
                 setTimeout(() => {
-                    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/auth/github`;
+                    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/auth/sso?reauth=1`;
                 }, 1500);
                 return;
             }
