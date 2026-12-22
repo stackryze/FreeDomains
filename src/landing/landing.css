@@ -295,6 +295,12 @@
 .lp .lp-menu a {
   border-radius: 6px !important;
 }
+.lp .lp-nav-wrap:not(.is-scrolled) .lp-claim-btn {
+  border-radius: 0 !important;
+}
+.lp .lp-nav-wrap.is-scrolled .lp-claim-btn {
+  border-radius: 6px !important;
+}
 .lp-nav-inner {
   width: 100%;
   max-width: 84rem;

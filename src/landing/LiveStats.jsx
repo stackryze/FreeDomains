@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { API_URL, NAMESPACES, EDGE_NODES, STATUS_URL } from "./data";
 import { CountUp, ExternalLink, Reveal } from "./primitives";
 
-const FLOOR = { totalUsers: 36000, totalDomains: 60000 };
+const FLOOR = { totalUsers: 42000, totalDomains: 62000 };
 
 export default function LiveStats() {
   const [totals, setTotals] = useState(FLOOR);

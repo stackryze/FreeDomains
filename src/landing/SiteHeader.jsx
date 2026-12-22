@@ -84,7 +84,7 @@ export default function SiteHeader() {
                   >
                     Sign in
                   </Link>
-                  <Btn to="/login" size="sm" icon={false}>Claim a domain</Btn>
+                  <Btn to="/login" size="sm" icon={false} className="lp-claim-btn">Claim a domain</Btn>
                 </>
               )}
             </div>
