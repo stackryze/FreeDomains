@@ -95,7 +95,7 @@ function OpenSourceCard() {
         </CardText>
         <ExternalLink
           href={GITHUB_URL}
-          className="lp-soft group inline-flex h-8 items-center gap-1.5 border border-ink/35 bg-ink/10 px-3 text-[13px] font-medium text-ink transition-colors hover:border-ink/60 hover:bg-ink/20"
+          className="group inline-flex h-8 items-center gap-1.5 border border-ink/35 bg-ink/10 px-3 text-[13px] font-medium text-ink transition-colors hover:border-ink/60 hover:bg-ink/20"
         >
           <Github aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.75} />
           Star on GitHub

@@ -156,9 +156,9 @@ const SupportPill = () => {
       href="https://auth.stackryze.com/en/account/support"
       target="_blank"
       rel="noopener noreferrer"
-      className="group fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 rounded-lg border border-white/[0.12] bg-[#0f0f11]/90 py-2 pl-2 pr-3.5 text-[13px] font-medium text-[#ececec] shadow-[0_18px_44px_-16px_rgb(10_6_24/0.85)] backdrop-blur-md transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-[#a78bfa]/60 active:scale-[0.97] md:flex"
+      className="group fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 border border-white/[0.12] bg-[#0f0f11]/90 py-2 pl-2 pr-3.5 text-[13px] font-medium text-[#ececec] shadow-[0_18px_44px_-16px_rgb(10_6_24/0.85)] backdrop-blur-md transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-[#a78bfa]/60 active:scale-[0.97] md:flex"
     >
-      <span className="flex items-center justify-center rounded-md bg-[#a78bfa]/[0.12] p-1.5 text-[#a78bfa]">
+      <span className="flex items-center justify-center bg-[#a78bfa]/[0.12] p-1.5 text-[#a78bfa]">
         <LifeBuoy className="size-4" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <span>Need support?</span>
