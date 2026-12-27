@@ -50,15 +50,6 @@ export default function VerifyEmail() {
                 otp
             });
 
-            if (response?.message && /already verified/i.test(response.message) && !response.redirect) {
-                toast({
-                    title: "Already Verified",
-                    description: "This email is already verified. Please login.",
-                });
-                navigate('/login');
-                return;
-            }
-
             toast({
                 title: "Email Verified",
                 description: "Logging you in...",
