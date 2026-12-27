@@ -28,21 +28,17 @@ export default function VerifyEmail() {
 
         const checkStatus = async () => {
             try {
-                const res = await subdomainAPI.post('/auth/email/status', { email });
-                if (res.exists && res.isVerified) {
-                    toast({
-                        title: "Already Verified",
-                        description: "This email is already verified. Please login.",
-                    });
-                    navigate('/login');
-                }
+                // Status now returns one generic body for unknown, unverified,
+                // and verified addresses. Stay on this page so the user can
+                // enter the code; do not branch on account state.
+                await subdomainAPI.post('/auth/email/status', { email });
             } catch (err) {
                 console.error('Status check failed:', err);
             }
         };
 
         checkStatus();
-    }, [email, navigate, toast]);
+    }, [email, navigate]);
 
     const handleVerify = async (e) => {
         e.preventDefault();
@@ -53,6 +49,15 @@ export default function VerifyEmail() {
                 email,
                 otp
             });
+
+            if (response?.message && /already verified/i.test(response.message) && !response.redirect) {
+                toast({
+                    title: "Already Verified",
+                    description: "This email is already verified. Please login.",
+                });
+                navigate('/login');
+                return;
+            }
 
             toast({
                 title: "Email Verified",
@@ -107,10 +112,10 @@ export default function VerifyEmail() {
 
         setIsResending(true);
         try {
-            await subdomainAPI.post('/auth/email/resend-verification', { email, captchaToken });
+            const res = await subdomainAPI.post('/auth/email/resend-verification', { email, captchaToken });
             toast({
                 title: "Code Resent",
-                description: "Check your inbox for a new verification code.",
+                description: res?.message || "If an account exists and is not verified, a new verification code has been sent.",
             });
         } catch (err) {
             toast({
