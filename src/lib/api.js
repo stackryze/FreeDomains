@@ -11,6 +11,7 @@ const CSRF_COOKIE_NAME = 'freedomains.csrf';
 const CSRF_HEADER_NAME = 'x-csrf-token';
 const CSRF_ERROR_CODES = new Set(['FREEDOMAINS-GUARD-007', 'FREEDOMAINS-GUARD-008']);
 let cachedCsrfToken = null;
+let csrfBootstrap = null;
 
 /**
  * The CSRF cookie is host-only on the API host, so on a separate frontend host
@@ -32,11 +33,13 @@ function getCookie(name) {
     return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : undefined;
 }
 
-async function resolveCsrfToken() {
-    if (cachedCsrfToken) return cachedCsrfToken;
+async function fetchCsrfToken() {
     if (apiSharesHost()) {
         const fromCookie = getCookie(CSRF_COOKIE_NAME);
-        if (fromCookie) return fromCookie;
+        if (fromCookie) {
+            cachedCsrfToken = fromCookie;
+            return cachedCsrfToken;
+        }
     }
     try {
         const res = await fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' });
@@ -58,6 +61,26 @@ async function resolveCsrfToken() {
     return undefined;
 }
 
+async function resolveCsrfToken() {
+    if (cachedCsrfToken) return cachedCsrfToken;
+    return ensureCsrfSession();
+}
+
+/**
+ * Persist the anonymous session cookie before any other credentialed API call.
+ * A cold page load otherwise races GET /auth/me against GET /auth/csrf, each
+ * minting a different session id, and the first POST fails CSRF verification.
+ */
+export function ensureCsrfSession() {
+    if (cachedCsrfToken) return Promise.resolve(cachedCsrfToken);
+    if (!csrfBootstrap) {
+        csrfBootstrap = fetchCsrfToken().finally(() => {
+            csrfBootstrap = null;
+        });
+    }
+    return csrfBootstrap;
+}
+
 /**
  * Make authenticated API request
  */
@@ -73,8 +96,10 @@ async function apiRequest(endpoint, requestOptions = {}) {
         ...options.headers,
     };
 
+    await ensureCsrfSession();
+
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-        const csrfToken = await resolveCsrfToken();
+        const csrfToken = cachedCsrfToken || await resolveCsrfToken();
         if (csrfToken) {
             headers[CSRF_HEADER_NAME] = csrfToken;
         }
@@ -110,6 +135,7 @@ async function apiRequest(endpoint, requestOptions = {}) {
             CSRF_ERROR_CODES.has(data?.error?.code)
         ) {
             cachedCsrfToken = null;
+            csrfBootstrap = null;
             return apiRequest(endpoint, { ...options, _csrfRetried: true });
         }
 

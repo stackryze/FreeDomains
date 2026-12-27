@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useDashboard } from "@/context/dashboard-context";
 import { useAuth } from "@/context/auth-context";
+import { ensureCsrfSession } from "@/lib/api";
 import { Link } from "react-router-dom";
 import {
   Globe,
@@ -47,6 +48,7 @@ export default function Domains() {
   useEffect(() => {
     const fetchVerification = async () => {
       try {
+        await ensureCsrfSession();
         const response = await fetch(`${API_BASE}/github/verification-status`, {
           credentials: "include",
         });

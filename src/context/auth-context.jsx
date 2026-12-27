@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { ensureCsrfSession } from "../lib/api";
 
 const AuthContext = createContext();
 
@@ -31,6 +32,9 @@ export function AuthProvider({ children }) {
 
   const checkAuth = useCallback(async () => {
     try {
+      // Finish the CSRF/session bootstrap first so this credentialed GET cannot
+      // mint a second anonymous session while the verify page is posting.
+      await ensureCsrfSession();
       const res = await fetch(`${API_URL}/auth/me`, {
         credentials: "include",
         cache: "no-store",
